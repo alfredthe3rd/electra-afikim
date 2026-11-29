@@ -12,6 +12,7 @@ const PAGES = [
   { path: '/about', slug: 'about' },
   { path: '/divisions', slug: 'lobby' },
   { path: '/social-responsibility', slug: 'social' },
+  { path: '/press', slug: 'press-page' },
   { path: '/contact', slug: 'contact' },
   { path: '/accessibility', slug: 'accessibility' },
   { path: '/privacy-policy', slug: 'privacy' },

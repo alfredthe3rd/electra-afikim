@@ -13,12 +13,15 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Divisions } from './collections/Divisions'
+import { Press } from './collections/Press'
+import { PressOutlets } from './collections/PressOutlets'
 import { About } from './globals/About'
 import { Contact } from './globals/Contact'
 import { ContactInbox } from './globals/ContactInbox'
 import { Home } from './globals/Home'
 import { Accessibility, Privacy } from './globals/Legal'
 import { Lobby } from './globals/Lobby'
+import { PressPage } from './globals/PressPage'
 import { SiteSettings } from './globals/SiteSettings'
 import { Social } from './globals/Social'
 import { migrations } from './migrations'
@@ -58,6 +61,7 @@ const GLOBAL_PATHS: Record<string, string> = {
   home: '/',
   lobby: '/divisions',
   privacy: '/privacy-policy',
+  'press-page': '/press',
   'site-settings': '/',
   social: '/social-responsibility',
 }
@@ -69,13 +73,14 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Divisions, ContactSubmissions],
+  collections: [Users, Media, Divisions, Press, PressOutlets, ContactSubmissions],
   globals: [
     SiteSettings,
     Home,
     About,
     Lobby,
     Social,
+    PressPage,
     Contact,
     Accessibility,
     Privacy,

@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     media: Media;
     divisions: Division;
+    press: Press;
+    'press-outlets': PressOutlet;
     'contact-submissions': ContactSubmission;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -81,6 +83,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     divisions: DivisionsSelect<false> | DivisionsSelect<true>;
+    press: PressSelect<false> | PressSelect<true>;
+    'press-outlets': PressOutletsSelect<false> | PressOutletsSelect<true>;
     'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -97,6 +101,7 @@ export interface Config {
     about: About;
     lobby: Lobby;
     social: Social;
+    'press-page': PressPage;
     contact: Contact;
     accessibility: Accessibility;
     privacy: Privacy;
@@ -108,6 +113,7 @@ export interface Config {
     about: AboutSelect<false> | AboutSelect<true>;
     lobby: LobbySelect<false> | LobbySelect<true>;
     social: SocialSelect<false> | SocialSelect<true>;
+    'press-page': PressPageSelect<false> | PressPageSelect<true>;
     contact: ContactSelect<false> | ContactSelect<true>;
     accessibility: AccessibilitySelect<false> | AccessibilitySelect<true>;
     privacy: PrivacySelect<false> | PrivacySelect<true>;
@@ -252,6 +258,47 @@ export interface Division {
   createdAt: string;
 }
 /**
+ * הפריטים מוצגים מהחדש לישן. פריט ללא קישור לא מעלים.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press".
+ */
+export interface Press {
+  id: number;
+  title: string;
+  outlet: number | PressOutlet;
+  type: 'article' | 'interview' | 'tv';
+  date: string;
+  /**
+   * כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה.
+   */
+  url: string;
+  /**
+   * מוצג בגדול בראש העמוד. אם מסומנים כמה פריטים, יוצג החדש מביניהם. אם אף פריט לא מסומן, יוצג החדש ביותר.
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-outlets".
+ */
+export interface PressOutlet {
+  id: number;
+  name: string;
+  /**
+   * לוגו על רקע שקוף, SVG או PNG. באתר הוא נצבע בצבע אחד: לבן על הרקע הכהה וכהה על הירוק. לוגו שהאותיות בו חלולות בתוך משטח צבעוני ייראה כמלבן אחיד, לכן מעלים גרסה של האותיות בלבד.
+   */
+  logo: number | Media;
+  /**
+   * לוגו ריבועי מוצג מעט גבוה יותר, כדי שייראה באותו גודל כמו לוגו רחב.
+   */
+  shape: 'wide' | 'square';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * כל הפניות שנשלחו מטופס צור קשר. לאן נשלח המייל נקבע ב"הגדרות פניות".
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -304,6 +351,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'divisions';
         value: number | Division;
+      } | null)
+    | ({
+        relationTo: 'press';
+        value: number | Press;
+      } | null)
+    | ({
+        relationTo: 'press-outlets';
+        value: number | PressOutlet;
       } | null)
     | ({
         relationTo: 'contact-submissions';
@@ -432,6 +487,31 @@ export interface DivisionsSelect<T extends boolean = true> {
         image?: T;
         noindex?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press_select".
+ */
+export interface PressSelect<T extends boolean = true> {
+  title?: T;
+  outlet?: T;
+  type?: T;
+  date?: T;
+  url?: T;
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-outlets_select".
+ */
+export interface PressOutletsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  shape?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -879,6 +959,28 @@ export interface Social {
       image: number | Media;
       id?: string | null;
     }[];
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    noindex?: boolean | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-page".
+ */
+export interface PressPage {
+  id: number;
+  page: {
+    title: string;
+    featuredCta: string;
   };
   meta?: {
     title?: string | null;
@@ -1394,6 +1496,29 @@ export interface SocialSelect<T extends boolean = true> {
               image?: T;
               id?: T;
             };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noindex?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-page_select".
+ */
+export interface PressPageSelect<T extends boolean = true> {
+  page?:
+    | T
+    | {
+        title?: T;
+        featuredCta?: T;
       };
   meta?:
     | T

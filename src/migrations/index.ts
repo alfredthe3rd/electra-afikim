@@ -4,6 +4,7 @@ import * as migration_20261105_110855_contact_form from './20261105_110855_conta
 import * as migration_20261119_085256_contact_public_email from './20261119_085256_contact_public_email';
 import * as migration_20261123_072158_social_card_pages from './20261123_072158_social_card_pages';
 import * as migration_20261123_081336_division_slide_video_focus from './20261123_081336_division_slide_video_focus';
+import * as migration_20261129_132446_press from './20261129_132446_press';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261123_081336_division_slide_video_focus.up,
     down: migration_20261123_081336_division_slide_video_focus.down,
-    name: '20261123_081336_division_slide_video_focus'
+    name: '20261123_081336_division_slide_video_focus',
+  },
+  {
+    up: migration_20261129_132446_press.up,
+    down: migration_20261129_132446_press.down,
+    name: '20261129_132446_press'
   },
 ];

@@ -1,12 +1,18 @@
+import type { ReactNode } from 'react'
+
 import { getCms, getGlobal } from '@/lib/content'
-import { mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaUrl } from '@/lib/media'
 import { pageMetadata } from '@/lib/seo'
 import type { Press, PressOutlet } from '@/payload-types'
 
+import { ImageOpener } from './ImageOpener'
+
 // "מהתקשורת": one featured item on the brand green, the rest as a two-column
-// list (direction C, approved 29.11.2026). Items live in the "פריטים" collection,
-// each linking out to its source in a new tab. Article images may not be used,
-// so an item shows its outlet's logo only, painted white (dark on the green).
+// list (direction C, approved 29.11.2026). Items live in the "פריטים" collection.
+// An item with a link opens its source in a new tab. An item with no link but
+// an image (a TV interview screenshot the client supplied, 2.12.2026) shows the
+// image and opens it large. Article images may not be used, so otherwise an item
+// shows its outlet's logo only, painted white (dark on the green).
 
 export async function generateMetadata() {
   const { meta, page } = await getGlobal('press-page')
@@ -19,8 +25,6 @@ const TYPE_LABELS: Record<Press['type'], string> = {
   tv: 'טלוויזיה',
 }
 
-const NEW_TAB = '(נפתח בכרטיסייה חדשה)'
-
 const dateFormat = new Intl.DateTimeFormat('he-IL', {
   day: 'numeric',
   month: 'long',
@@ -31,9 +35,9 @@ const dateFormat = new Intl.DateTimeFormat('he-IL', {
 const outletOf = (item: Press): PressOutlet | null =>
   typeof item.outlet === 'object' ? item.outlet : null
 
-const linkLabel = (item: Press) => {
+const describe = (item: Press) => {
   const outlet = outletOf(item)
-  return `${item.title}${outlet ? ` — ${outlet.name}` : ''} ${NEW_TAB}`
+  return `${item.title}${outlet ? ` — ${outlet.name}` : ''}`
 }
 
 function ExternalArrow() {
@@ -50,6 +54,24 @@ function ExternalArrow() {
   )
 }
 
+function ExpandIcon() {
+  return (
+    <svg aria-hidden="true" className="press-arrow-icon" fill="none" viewBox="0 0 24 24">
+      <path
+        d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </svg>
+  )
+}
+
+function ItemIcon({ item }: { item: Press }) {
+  return item.url ? <ExternalArrow /> : <ExpandIcon />
+}
+
 function Logo({ item }: { item: Press }) {
   const outlet = outletOf(item)
   const src = mediaUrl(outlet?.logo)
@@ -61,19 +83,61 @@ function Meta({ item }: { item: Press }) {
   return (
     <p className="press-meta">
       <span className="press-type">{TYPE_LABELS[item.type]}</span>
-      <time dateTime={item.date.slice(0, 10)}>{dateFormat.format(new Date(item.date))}</time>
+      {item.date && (
+        <time dateTime={item.date.slice(0, 10)}>{dateFormat.format(new Date(item.date))}</time>
+      )}
     </p>
   )
 }
 
+function Thumb({ item }: { item: Press }) {
+  const src = mediaUrl(item.image)
+  if (!src) return null
+  return <img alt="" className="press-thumb" src={src} />
+}
+
+/** The item's clickable surface: a link out, an image opener, or a plain block. */
+function ItemShell({
+  children,
+  className,
+  item,
+}: {
+  children: ReactNode
+  className: string
+  item: Press
+}) {
+  if (item.url)
+    return (
+      <a
+        aria-label={`${describe(item)} (נפתח בכרטיסייה חדשה)`}
+        className={className}
+        href={item.url}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {children}
+      </a>
+    )
+  const src = mediaUrl(item.image)
+  if (src)
+    return (
+      <ImageOpener
+        alt={mediaAlt(item.image) || item.title}
+        className={className}
+        label={`${describe(item)} (הגדלת התמונה)`}
+        src={src}
+      >
+        {children}
+      </ImageOpener>
+    )
+  return <div className={className}>{children}</div>
+}
+
 export default async function PressPage() {
   const [{ page }, payload] = await Promise.all([getGlobal('press-page'), getCms()])
-  const { docs: items } = await payload.find({
-    collection: 'press',
-    depth: 2,
-    limit: 500,
-    sort: '-date',
-  })
+  const { docs } = await payload.find({ collection: 'press', depth: 2, limit: 500 })
+  // Newest first; items whose date is unknown go last (Postgres would put them first).
+  const items = docs.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
 
   // The newest item marked as featured; failing that, the newest item.
   const featured = items.find((item) => item.featured) ?? items[0]
@@ -84,45 +148,34 @@ export default async function PressPage() {
       <h1 className="press-title">{page.title}</h1>
 
       {featured && (
-        <a
-          aria-label={linkLabel(featured)}
-          className="press-featured"
-          href={featured.url}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
+        <ItemShell className="press-featured" item={featured}>
           <span className="press-featured-logo">
             <Logo item={featured} />
           </span>
           <span className="press-featured-title">{featured.title}</span>
           <Meta item={featured} />
           <span className="press-featured-cta">
-            {page.featuredCta}
-            <ExternalArrow />
+            {featured.url ? page.featuredCta : 'להגדלת התמונה'}
+            <ItemIcon item={featured} />
           </span>
-        </a>
+        </ItemShell>
       )}
 
       {rest.length > 0 && (
         <ul className="press-grid">
           {rest.map((item) => (
             <li key={item.id}>
-              <a
-                aria-label={linkLabel(item)}
-                className="press-tile"
-                href={item.url}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
+              <ItemShell className="press-tile" item={item}>
                 <span className="press-tile-head">
                   <Logo item={item} />
                   <span className="press-arrow">
-                    <ExternalArrow />
+                    <ItemIcon item={item} />
                   </span>
                 </span>
+                <Thumb item={item} />
                 <span className="press-tile-title">{item.title}</span>
                 <Meta item={item} />
-              </a>
+              </ItemShell>
             </li>
           ))}
         </ul>

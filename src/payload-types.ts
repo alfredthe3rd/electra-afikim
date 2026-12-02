@@ -258,7 +258,7 @@ export interface Division {
   createdAt: string;
 }
 /**
- * הפריטים מוצגים מהחדש לישן. פריט ללא קישור לא מעלים.
+ * הפריטים מוצגים מהחדש לישן. כל פריט צריך קישור לכתבה, או תמונה כשאין קישור.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "press".
@@ -268,11 +268,18 @@ export interface Press {
   title: string;
   outlet: number | PressOutlet;
   type: 'article' | 'interview' | 'tv';
-  date: string;
   /**
-   * כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה.
+   * קובע את מקום הפריט ברשימה. אם התאריך לא ידוע, משאירים ריק: הפריט יוצג בסוף הרשימה, בלי תאריך.
    */
-  url: string;
+  date?: string | null;
+  /**
+   * כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה. אם אין קישור, חובה להעלות תמונה.
+   */
+  url?: string | null;
+  /**
+   * רק לפריט בלי קישור, למשל צילום מסך מראיון בטלוויזיה. מוצגת בפריט ונפתחת בגדול בלחיצה. לא מעלים תמונות מכתבות, הזכויות עליהן של כלי התקשורת.
+   */
+  image?: (number | null) | Media;
   /**
    * מוצג בגדול בראש העמוד. אם מסומנים כמה פריטים, יוצג החדש מביניהם. אם אף פריט לא מסומן, יוצג החדש ביותר.
    */
@@ -500,6 +507,7 @@ export interface PressSelect<T extends boolean = true> {
   type?: T;
   date?: T;
   url?: T;
+  image?: T;
   featured?: T;
   updatedAt?: T;
   createdAt?: T;

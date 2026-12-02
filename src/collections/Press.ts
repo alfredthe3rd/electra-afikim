@@ -14,7 +14,7 @@ export const Press: CollectionConfig = {
     group: 'מהתקשורת',
     useAsTitle: 'title',
     defaultColumns: ['title', 'outlet', 'date', 'featured'],
-    description: 'הפריטים מוצגים מהחדש לישן. פריט ללא קישור לא מעלים.',
+    description: 'הפריטים מוצגים מהחדש לישן. כל פריט צריך קישור לכתבה, או תמונה כשאין קישור.',
   },
   fields: [
     {
@@ -52,20 +52,35 @@ export const Press: CollectionConfig = {
     {
       name: 'date',
       type: 'date',
-      required: true,
       label: 'תאריך פרסום',
       admin: {
         date: { pickerAppearance: 'dayOnly', displayFormat: 'dd/MM/yyyy' },
+        description: 'קובע את מקום הפריט ברשימה. אם התאריך לא ידוע, משאירים ריק: הפריט יוצג בסוף הרשימה, בלי תאריך.',
       },
     },
     {
       name: 'url',
       type: 'text',
-      required: true,
       label: 'קישור לכתבה',
-      admin: { description: 'כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה.' },
-      validate: (value: string | null | undefined) =>
-        /^https?:\/\/\S+$/.test(value ?? '') || 'יש להזין כתובת מלאה שמתחילה ב-https://',
+      admin: {
+        description:
+          'כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה. אם אין קישור, חובה להעלות תמונה.',
+      },
+      validate: (value: string | null | undefined, { siblingData }: { siblingData: { image?: unknown } }) => {
+        if (!value) return siblingData?.image ? true : 'יש להזין קישור או להעלות תמונה'
+        return /^https?:\/\/\S+$/.test(value) || 'יש להזין כתובת מלאה שמתחילה ב-https://'
+      },
+    },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'תמונה',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        description:
+          'רק לפריט בלי קישור, למשל צילום מסך מראיון בטלוויזיה. מוצגת בפריט ונפתחת בגדול בלחיצה. לא מעלים תמונות מכתבות, הזכויות עליהן של כלי התקשורת.',
+      },
     },
     {
       name: 'featured',

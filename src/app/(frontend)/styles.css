@@ -556,9 +556,17 @@ svg {
   /* vw, not px: the paragraph's font is 1.2vw, so a px box squeezed it into
      a narrow column on wide screens (2560: 31px text in 480px) and the
      college slide overflowed up into the subtitle (client, 3.12.2026).
-     Values = the old 480×400px at the 1920 reference. */
-  max-width: 25vw;
+     Values = the old 480×400px at the 1920 reference.
+     Client, 3.12.2026: "logo one line lower, text wider to the left" — the
+     stack now spans the title's width (31.35vw = the nowrap 2.8vw title, so
+     the paragraph's left edge lines up with it) and starts 2vw lower (about
+     one subtitle line); the logo keeps its old 25vw width. */
+  max-width: 31.35vw;
   height: 20.83vw;
+  /* The column is a 100vh flex column; on short windows it used to squash
+     the stack and re-centre the slides upward, into the subtitle. */
+  flex-shrink: 0;
+  margin-top: 2vw;
   margin-left: auto;
   margin-right: 0;
 
@@ -588,8 +596,9 @@ svg {
    `object-fit: contain` treatment here without trimming these files too — on
    an untrimmed canvas a box shrinks the mark by ~16%. */
 .divisions-split-logo {
-  /* Was 500px, clamped to the 480px stack — i.e. the stack's full width. */
-  width: 100%;
+  /* Was 500px, clamped to the 480px stack — i.e. 25vw at 1920. Not 100%:
+     the stack is wider than the logo since 3.12.2026. */
+  width: 25vw;
   height: auto;
 }
 
@@ -2966,8 +2975,10 @@ html.menu-open {
   display: grid;
   /* Every size in this lattice is vw (= its old px value at the 1920
      reference): the labels are 1.2vw, so px cells clipped them on wide
-     screens — 3 lines cut off at 3440 (client, 3.12.2026). */
-  grid-template-columns: repeat(6, minmax(0, 14.84vw));
+     screens — 3 lines cut off at 3440 (client, 3.12.2026).
+     Side column, 8 half-columns (each icon spans two), side column — the
+     half-columns let a short last row sit centred (see AboutIconsGrid). */
+  grid-template-columns: minmax(0, 14.84vw) repeat(8, minmax(0, 7.42vw)) minmax(0, 14.84vw);
   justify-content: center;
 
   /* Mobile: the .lattice-m twin takes over (see .lattice-m near
@@ -2977,28 +2988,21 @@ html.menu-open {
   }
 }
 
-/* All cells: bottom dashed border */
-.about-icons-grid > * {
+/* Each cell's dashed edges are set per cell in the markup. */
+.about-icons-grid > .lat-b {
   border-bottom: 3px dashed color-mix(in srgb, var(--brand-2) 20%, transparent);
 }
 
-/* Columns 2-5 (icon columns): left border for vertical lines */
-.about-icons-grid > :not(:nth-child(6n + 1)):not(:nth-child(6n)) {
+.about-icons-grid > .lat-l {
   border-left: 3px dashed color-mix(in srgb, var(--brand-2) 20%, transparent);
 }
 
-/* Column 2 (first icon column): right border for outer right edge */
-.about-icons-grid > :nth-child(6n + 2) {
+.about-icons-grid > .lat-r {
   border-right: 3px dashed color-mix(in srgb, var(--brand-2) 20%, transparent);
 }
 
 .about-icons-spacer-row {
   height: 3.9vw;
-}
-
-/* Bottom spacer row: no bottom border */
-.about-icons-grid > :nth-last-child(-n + 6) {
-  border-bottom: none;
 }
 
 .about-icon-brand-mark {

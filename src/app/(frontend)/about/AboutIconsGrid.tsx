@@ -15,9 +15,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 const COLS = 4
 
-// A row that doesn't fill up leaves an empty lattice cell; the client asked
-// not to leave it blank (25.11.2026), so it carries the brand symbol (the
-// designer's file) instead of a label.
+// Mobile only: a row that doesn't fill up leaves an empty lattice cell, which
+// carries the brand symbol (client, 25.11.2026). Desktop centres a short row
+// instead (client, 3.12.2026).
 function BrandMark() {
   return <img alt="" className="about-icon-brand-mark" src="/about%20page/brand-mark.png" />
 }
@@ -65,8 +65,42 @@ export function AboutIconsGrid({ data }: { data: About['icons'] }) {
     return result
   }
 
-  const rows = buildRows(COLS)
   const mobileRows = buildRows(2)
+
+  // Desktop rows without null padding: a short row is centred, not filled.
+  const desktopRows: IconItem[][] = []
+  for (let i = 0; i < ICONS.length; i += COLS) desktopRows.push(ICONS.slice(i, i + COLS))
+
+  /** One lattice row: side, pad, icons (2 half-columns each), pad, side.
+   *  'top'/'bottom' are the short spacer rows that run the row's lines out. */
+  const latticeRow = (row: IconItem[], kind: 'bottom' | 'content' | 'top') => {
+    const pad = COLS - row.length // half-columns on each side
+    const spacer = kind !== 'content'
+    const edge = kind === 'bottom' ? '' : ' lat-b'
+    const cellClass = spacer ? 'about-icons-spacer-row' : 'about-icon-item'
+    return (
+      <>
+        <div className={`${spacer ? 'about-icons-spacer-row' : 'about-icons-spacer-side'}${edge}`} />
+        {pad > 0 && <div className={`about-icons-pad${spacer ? ' about-icons-spacer-row' : ''}${edge}`} style={{ gridColumn: `span ${pad}` }} />}
+        {row.map((icon, ci) => (
+          <div
+            className={`${cellClass}${edge} lat-l${ci === 0 ? ' lat-r' : ''}`}
+            key={`${kind}-${icon.id}`}
+            style={{ gridColumn: 'span 2' }}
+          >
+            {!spacer && (
+              <>
+                <img alt="" className="about-icon-img" src={mediaUrl(icon.icon)} />
+                <p className="about-icon-label">{icon.label}</p>
+              </>
+            )}
+          </div>
+        ))}
+        {pad > 0 && <div className={`about-icons-pad${spacer ? ' about-icons-spacer-row' : ''}${edge}`} style={{ gridColumn: `span ${pad}` }} />}
+        <div className={`${spacer ? 'about-icons-spacer-row' : 'about-icons-spacer-side'}${edge}`} />
+      </>
+    )
+  }
 
   return (
     <section className={`about-icons-section${visible ? ' is-visible' : ''}`} ref={sectionRef}>
@@ -85,39 +119,25 @@ export function AboutIconsGrid({ data }: { data: About['icons'] }) {
           </Fragment>
         ))}
       </h2>
+      {/* Desktop: rows of up to COLS icons; a short last row is centred by
+          half-column pads (a brick lattice) instead of leaving an empty
+          cell — client, 3.12.2026. The grid has 2×COLS half-columns between
+          two side columns, each icon spans two. Every cell carries its own
+          dashed edges (lat-b/-l/-r), so the vertical lines follow each row;
+          the spacer rows above and below continue the first/last row's
+          lines outward. */}
       <div className="about-icons-grid" ref={gridRef}>
-        {/* Top spacer row */}
-        {Array.from({ length: COLS + 2 }).map((_, i) => (
-          <div className="about-icons-spacer-row" key={`top-${i}`} />
-        ))}
-
-        {/* Content rows: side + icons + side */}
-        {rows.map((row, ri) => (
-          <Fragment key={`row-${ri}`}>
-            <div className="about-icons-spacer-side" />
-            {row.map((icon, ci) => (
-              <div
-                className="about-icon-item"
-                key={icon ? icon.id : `empty-${ri}-${ci}`}
-              >
-                {icon ? (
-                  <>
-                    <img alt="" className="about-icon-img" src={mediaUrl(icon.icon)} />
-                    <p className="about-icon-label">{icon.label}</p>
-                  </>
-                ) : (
-                  <BrandMark />
-                )}
-              </div>
-            ))}
-            <div className="about-icons-spacer-side" />
-          </Fragment>
-        ))}
-
-        {/* Bottom spacer row */}
-        {Array.from({ length: COLS + 2 }).map((_, i) => (
-          <div className="about-icons-spacer-row" key={`bottom-${i}`} />
-        ))}
+        {desktopRows.map((row, ri) => {
+          const first = ri === 0
+          const last = ri === desktopRows.length - 1
+          return (
+            <Fragment key={`row-${ri}`}>
+              {first && latticeRow(row, 'top')}
+              {latticeRow(row, 'content')}
+              {last && latticeRow(row, 'bottom')}
+            </Fragment>
+          )
+        })}
       </div>
 
       {/* Mobile twin: the same spacer-grid lattice at two columns (see

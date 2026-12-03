@@ -2931,7 +2931,7 @@ html.menu-open {
 }
 
 .about-icons-title {
-  margin: 0 0 48px;
+  margin: 0 0 2.5vw;
   color: var(--text);
   font-weight: 700;
   text-align: center;
@@ -2947,7 +2947,10 @@ html.menu-open {
 
 .about-icons-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 285px));
+  /* Every size in this lattice is vw (= its old px value at the 1920
+     reference): the labels are 1.2vw, so px cells clipped them on wide
+     screens — 3 lines cut off at 3440 (client, 3.12.2026). */
+  grid-template-columns: repeat(6, minmax(0, 14.84vw));
   justify-content: center;
 
   /* Mobile: the .lattice-m twin takes over (see .lattice-m near
@@ -2973,7 +2976,7 @@ html.menu-open {
 }
 
 .about-icons-spacer-row {
-  height: 75px;
+  height: 3.9vw;
 }
 
 /* Bottom spacer row: no bottom border */
@@ -2982,10 +2985,15 @@ html.menu-open {
 }
 
 .about-icon-brand-mark {
-  width: 48px;
-  height: 48px;
+  width: 2.5vw;
+  height: 2.5vw;
   object-fit: contain;
   opacity: 0.9;
+
+  @media (max-width: 768px) {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .about-icon-item {
@@ -2994,9 +3002,9 @@ html.menu-open {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  height: 148px;
-  padding: 16px;
+  gap: 0.83vw;
+  height: 7.71vw;
+  padding: 0.83vw;
   overflow: hidden;
 
   /* Height grows with the label: at 17px the longer ones wrap to two lines. */
@@ -3034,9 +3042,14 @@ html.menu-open {
 .about-icon-img {
   position: relative;
   z-index: 1;
-  width: 40px;
-  height: 40px;
+  width: 2.08vw;
+  height: 2.08vw;
   transition: transform 0.3s ease;
+
+  @media (max-width: 768px) {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .about-icon-item:hover .about-icon-img {

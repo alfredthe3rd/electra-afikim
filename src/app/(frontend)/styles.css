@@ -2810,6 +2810,14 @@ html.menu-open {
      titles until the GSAP effect mounts (load flash). GSAP takes over. */
   opacity: 0;
   visibility: hidden;
+
+  /* Desktop: centre the wheel in the free area below the floating header
+     (bottom edge = 2vw + 112px) with 16px clear above and below, instead of
+     in the full 100vh — that recovers the band the header guard used to
+     waste at the bottom, so the wheel can grow (client, 3.12.2026). */
+  @media (min-width: 769px) {
+    padding: calc(2vw + 128px) 0 16px;
+  }
 }
 
 .about-circle-stage {
@@ -2825,7 +2833,11 @@ html.menu-open {
      height ≤ 100vh − 2×(2vw + 112px + 16px) = 100vh − 4vw − 256px.
      Calibrated so the guard is inert at 1440×900 and above — it only engages
      on short windows. */
-  width: min(637.5px, 44.2vw, calc(100vh - 4vw - 256px));
+  /* 3.12.2026 (client: bigger wheel → bigger text): no px cap — it froze the
+     wheel at 637.5px on wide screens — and the height term now matches the
+     padded layer above: 100vh − (2vw + 128px) − 16px. The text is in cqw, so
+     it grows with the wheel at the same ratio to the dashed ring. */
+  width: min(52vw, calc(100vh - 2vw - 144px));
   aspect-ratio: 1;
   /* The step text is sized in cqw of this stage (see .about-circle-title /
      -text), so it shrinks with the wheel — on a short window the height guard

@@ -478,7 +478,7 @@ svg {
   height: 100%;
   padding: 10vw 5vw;
   background: var(--bg);
-  gap: 20px;
+  gap: 1.04vw;
   box-sizing: border-box;
 
   /* Mobile: the left column stops being a column — it only carries the
@@ -548,8 +548,12 @@ svg {
 .divisions-split-content-stack {
   position: relative;
   width: 100%;
-  max-width: 480px;
-  height: 400px;
+  /* vw, not px: the paragraph's font is 1.2vw, so a px box squeezed it into
+     a narrow column on wide screens (2560: 31px text in 480px) and the
+     college slide overflowed up into the subtitle (client, 3.12.2026).
+     Values = the old 480×400px at the 1920 reference. */
+  max-width: 25vw;
+  height: 20.83vw;
   margin-left: auto;
   margin-right: 0;
 
@@ -567,7 +571,7 @@ svg {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 24px;
+  gap: 1.25vw;
   direction: rtl;
   text-align: right;
 }
@@ -579,7 +583,8 @@ svg {
    `object-fit: contain` treatment here without trimming these files too — on
    an untrimmed canvas a box shrinks the mark by ~16%. */
 .divisions-split-logo {
-  width: 500px;
+  /* Was 500px, clamped to the 480px stack — i.e. the stack's full width. */
+  width: 100%;
   height: auto;
 }
 

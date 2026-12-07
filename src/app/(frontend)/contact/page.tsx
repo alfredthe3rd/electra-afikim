@@ -15,7 +15,7 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage() {
-  const [{ form, page }, { contactDetails }, { errorLabel, publicEmail }] = await Promise.all([
+  const [{ form, jobs, page }, { contactDetails }, { errorLabel, publicEmail }] = await Promise.all([
     getGlobal('contact'),
     getGlobal('site-settings'),
     getGlobal('contact-inbox'),
@@ -57,14 +57,30 @@ export default async function ContactPage() {
         </div>
 
         <div className="contact-bottom">
-          <div className="contact-info-card">
-            <p className="contact-info-item">{contactDetails.phoneLabel}</p>
-            {publicEmail && (
-              <p className="contact-info-item">
-                <a href={`mailto:${publicEmail}`}>{publicEmail}</a>
-              </p>
+          <div className="contact-side">
+            <div className="contact-info-card">
+              <p className="contact-info-item">{contactDetails.phoneLabel}</p>
+              {publicEmail && (
+                <p className="contact-info-item">
+                  <a href={`mailto:${publicEmail}`}>{publicEmail}</a>
+                </p>
+              )}
+              <p className="contact-info-item">{contactDetails.address}</p>
+            </div>
+
+            {/* Recruitment campaign (client, 7.12.2026); shown once the panel has its link */}
+            {jobs?.url && (
+              <a
+                aria-label={`${jobs.title} (נפתח בכרטיסייה חדשה)`}
+                className="contact-jobs"
+                href={jobs.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span className="contact-jobs-title">{jobs.title}</span>
+                <span className="contact-jobs-cta">{jobs.ctaLabel}</span>
+              </a>
             )}
-            <p className="contact-info-item">{contactDetails.address}</p>
           </div>
 
           <ContactForm errorLabel={errorLabel} labels={form} />

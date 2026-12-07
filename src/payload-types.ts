@@ -277,11 +277,11 @@ export interface Press {
    */
   url?: string | null;
   /**
-   * רק לפריט בלי קישור, למשל צילום מסך מראיון בטלוויזיה. מוצגת בפריט ונפתחת בגדול בלחיצה. לא מעלים תמונות מכתבות, הזכויות עליהן של כלי התקשורת.
+   * לפריט בלי קישור, למשל צילום מסך מראיון בטלוויזיה: מוצגת בפריט ונפתחת בגדול בלחיצה. בפריט המוביל התמונה מוצגת בבאנר לצד הטקסט. לא מעלים תמונות מכתבות בלי אישור, הזכויות עליהן של כלי התקשורת.
    */
   image?: (number | null) | Media;
   /**
-   * מוצג בגדול בראש העמוד. אם מסומנים כמה פריטים, יוצג החדש מביניהם. אם אף פריט לא מסומן, יוצג החדש ביותר.
+   * נעוץ בגדול בראש העמוד, בלי קשר לתאריך. אם מסומנים כמה פריטים, יוצג החדש מביניהם. אם אף פריט לא מסומן, יוצג החדש ביותר.
    */
   featured?: boolean | null;
   updatedAt: string;
@@ -1028,6 +1028,14 @@ export interface Contact {
     sendingLabel: string;
     sentLabel: string;
   };
+  jobs?: {
+    title?: string | null;
+    ctaLabel?: string | null;
+    /**
+     * כתובת מלאה שמתחילה ב-https://. נפתח בכרטיסייה חדשה. כל עוד השדה ריק הכרטיס מוסתר.
+     */
+    url?: string | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1562,6 +1570,13 @@ export interface ContactSelect<T extends boolean = true> {
         submitLabel?: T;
         sendingLabel?: T;
         sentLabel?: T;
+      };
+  jobs?:
+    | T
+    | {
+        title?: T;
+        ctaLabel?: T;
+        url?: T;
       };
   meta?:
     | T

@@ -9,6 +9,8 @@ import { ImageOpener } from './ImageOpener'
 
 // "מהתקשורת": one featured item on the brand green, the rest as a two-column
 // list (direction C, approved 29.11.2026). Items live in the "פריטים" collection.
+// The featured item is pinned by its checkbox, so it stays on top whatever its
+// date; the list under it runs newest first.
 // An item with a link opens its source in a new tab. An item with no link but
 // an image (a TV interview screenshot the client supplied, 2.12.2026) shows the
 // image and opens it large. Article images may not be used, so otherwise an item
@@ -142,13 +144,24 @@ export default async function PressPage() {
   // The newest item marked as featured; failing that, the newest item.
   const featured = items.find((item) => item.featured) ?? items[0]
   const rest = items.filter((item) => item !== featured)
+  // The pinned item may carry an image the client supplied (the Globes
+  // clipping from their own ad, 7.12.2026); it sits beside the text.
+  const featuredImage = featured ? mediaUrl(featured.image) : null
 
   return (
     <section className="press-page">
       <h1 className="press-title">{page.title}</h1>
 
       {featured && (
-        <ItemShell className="press-featured" item={featured}>
+        <ItemShell
+          className={`press-featured${featuredImage ? ' press-featured--image' : ''}`}
+          item={featured}
+        >
+          {featuredImage && (
+            <span className="press-featured-media">
+              <img alt={mediaAlt(featured.image) || featured.title} src={featuredImage} />
+            </span>
+          )}
           <span className="press-featured-logo">
             <Logo item={featured} />
           </span>

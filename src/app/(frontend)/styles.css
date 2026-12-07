@@ -1612,8 +1612,55 @@ svg {
   }
 }
 
-.contact-info-card {
+/* Info card + the recruitment card under it, one column beside the form */
+.contact-side {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact-jobs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* RTL column: flex-start = right */
+  gap: 14px;
+  padding: 24px 32px;
+  border: 1px solid var(--brand);
+  border-radius: 16px;
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover .contact-jobs-cta,
+  &:focus-visible .contact-jobs-cta {
+    background: var(--brand);
+    color: var(--bg);
+  }
+}
+
+.contact-jobs-title {
+  font-weight: 700;
+  font-size: max(1.25vw, 18px);
+  line-height: 1.3;
+
+  @media (max-width: 768px) {
+    font-size: 20px;
+  }
+}
+
+.contact-jobs-cta {
+  padding: 8px 24px;
+  border: 1px solid var(--brand);
+  border-radius: 62px;
+  color: var(--brand);
+  font-weight: 600;
+  font-size: max(0.95vw, 15px);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.contact-info-card {
   /* Grows with its longest line instead of a fixed 338px: the item font is
      1.1vw, so on wide screens the email outgrew the box and wrapped. */
   width: max-content;
@@ -1629,6 +1676,8 @@ svg {
 
   @media (max-width: 768px) {
     width: 100%;
+    /* the 338px floor outgrew the 327px column on a 375px phone */
+    min-width: 0;
     height: auto;
   }
 }
@@ -3919,6 +3968,54 @@ html.menu-open {
     grid-column: 1;
     grid-row: auto;
     justify-self: start;
+  }
+}
+
+/* Pinned item with an image (the Globes clipping, 7.12.2026): the text keeps
+   the start column, the image takes the other half. Rows stay tight at the
+   top; the last row soaks up the image's extra height. */
+.press-featured--image {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+
+  .press-featured-logo {
+    grid-column: 1;
+  }
+
+  .press-featured-title {
+    font-size: clamp(26px, 2.8vw, 46px);
+  }
+
+  .press-featured-cta {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: clamp(4px, 1vw, 16px);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+}
+
+.press-featured-media {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 768px) {
+    grid-column: 1;
+    grid-row: auto;
+    margin-bottom: 8px;
   }
 }
 
